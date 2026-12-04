@@ -15,3 +15,6 @@ Lists all interfaces with their IP addresses.
 
 Look for interfaces with state UP and an assigned IP.
 
+
+
+iptables -t nat -F  

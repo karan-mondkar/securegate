@@ -12,9 +12,8 @@ import os
 import sys
 import traceback
 
-#current directory of the script 
 def get_runtime_dir():
-    if getattr(sys, "frozen", False):   #help to work as executable as well..
+    if getattr(sys, "frozen", False):  
         return os.path.dirname(sys.executable)
     return os.path.dirname(os.path.abspath(__file__))
 
@@ -35,8 +34,6 @@ if not BASE_DIR:
 BASE_DIR = os.path.abspath(BASE_DIR)
 os.makedirs(BASE_DIR, exist_ok=True)
 
-
-# GLOBAL CONFIG (SAFE)
 
 
 LOG_FILE = os.path.join(BASE_DIR, "securegate_error.log")

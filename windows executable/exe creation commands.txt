@@ -1,0 +1,40 @@
+Got it 👍 keep it **simple and clean**.
+
+---
+
+# ✅ Install PyInstaller
+
+```bash
+pip install pyinstaller
+```
+
+---
+
+# ✅ Convert Python → EXE
+
+```bash
+pyinstaller --onefile gui.py
+```
+
+---
+
+# 📦 Output
+
+```
+dist/gui.exe
+```
+
+---
+
+# ⚠️ Small note
+
+* This will include a console window
+* If later you want GUI-only:
+
+```bash
+pyinstaller --onefile --windowed gui.py
+```
+
+---
+
+python -m PyInstaller --onefile gui.py
