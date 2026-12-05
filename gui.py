@@ -200,10 +200,9 @@ def export_alerts_from_db():
             severity,
             hit_count,
             first_detected,
-            actions_taken,
             last_detected
         FROM attack_state
-       
+        WHERE is_active = 1
         ORDER BY FIELD(severity,'HIGH','MEDIUM','LOW'), last_detected DESC
     """)
     rows = cursor.fetchall()
@@ -258,62 +257,35 @@ def export_alerts_from_db():
 
     elements.append(Paragraph("<br/>", styles["Normal"]))
 
-
-# ---------- TABLE DATA ----------
+    # ---------- TABLE DATA ----------
     table_data = [[
         "Attack Type",
         "Source IP",
         "Severity",
-        "Actions Taken",
         "Hits",
         "First Detected",
         "Last Detected"
     ]]
 
     for r in rows:
-        # Handle First Detected
-        first_detected = r[4]
-        if isinstance(first_detected, str):
-            try:
-                first_detected = datetime.strptime(first_detected, "%Y-%m-%d %H:%M:%S")
-                first_detected = first_detected.strftime("%Y-%m-%d %H:%M:%S")
-            except:
-                first_detected = str(first_detected)
-        else:
-            first_detected = first_detected.strftime("%Y-%m-%d %H:%M:%S")
-
-        # Handle Last Detected
-        last_detected = r[6]
-        if isinstance(last_detected, str):
-            try:
-                last_detected = datetime.strptime(last_detected, "%Y-%m-%d %H:%M:%S")
-                last_detected = last_detected.strftime("%Y-%m-%d %H:%M:%S")
-            except:
-                last_detected = str(last_detected)
-        else:
-            last_detected = last_detected.strftime("%Y-%m-%d %H:%M:%S")
-
         table_data.append([
-    Paragraph(str(r[0]), cell_style),  # Attack Type
-    Paragraph(str(r[1]), cell_style),  # Source IP
-    Paragraph(str(r[2]), cell_style),  # Severity
-    Paragraph(str(r[5]), cell_style),  #  Actions Taken 
-    Paragraph(str(r[3]), cell_style),  #  Hits 
-    Paragraph(first_detected, cell_style),
-    Paragraph(last_detected, cell_style),
-])
+            Paragraph(str(r[0]), cell_style),
+            Paragraph(str(r[1]), cell_style),
+            Paragraph(str(r[2]), cell_style),
+            Paragraph(str(r[3]), cell_style),
+            Paragraph(r[4].strftime("%Y-%m-%d %H:%M:%S"), cell_style),
+            Paragraph(r[5].strftime("%Y-%m-%d %H:%M:%S"), cell_style),
+        ])
 
-
-    # ---------- TABLE ----------
+    # ---------- TABLE (FIXED WIDTHS) 
     table = Table(
         table_data,
         repeatRows=1,
         colWidths=[
             90,    # Attack Type
-            140,   # Source IP
+            230,   # Source IP (IPv6 safe)
             80,    # Severity
-            130,   # Actions Taken
-            60,    # Hits
+            50,    # Hits
             130,   # First Detected
             130    # Last Detected
         ]
@@ -1732,12 +1704,7 @@ def settingshow(setnum):
             command=lambda: manage_traffic_rules("delete", rules_listbox)
             ).pack(anchor="e")
             manage_traffic_rules("load", rules_listbox)
-		
-            
-		
-		
-		
-		
+
             # ================== NETWORK INTELLIGENCE ==================
             security_card = ttk.LabelFrame(settings_container, text=" Network Intelligence ")
             security_card.pack(fill="x", pady=18)
@@ -2641,7 +2608,7 @@ def dashboardshow():
     table_frame = tk.Frame(alerts_container, bg=CARD_BG)
     table_frame.pack(fill="x", expand=True)
 
-    columns_alert = ("attack_type", "src_ip","actions_taken","first_detected", "last_detected", "hit_count", "severity")
+    columns_alert = ("attack_type", "src_ip", "first_detected", "last_detected", "hit_count", "severity")
     
     alert_tree = ttk.Treeview(
     table_frame,
@@ -2673,19 +2640,6 @@ def dashboardshow():
         command=delete_selected_alert
     ).pack(anchor="e", pady=5)
     
-    tk.Button(
-     alerts_container,   
-    text="📄 Export Report",
-    bg="#2ecc71",
-    fg="white",
-    font=("Segoe UI", 9, "bold"),
-    relief="flat",
-    cursor="hand2",
-    command=export_alerts_from_db
-).pack(anchor="e", padx=10, pady=5)
-		
-
-
     menu = tk.Menu(alert_tree, tearoff=0)
     menu.add_command(label="🗑 Delete Threat", command=delete_selected_alert)
 
@@ -2700,11 +2654,15 @@ def dashboardshow():
 
 
 
-    
+    for col in columns_alert:
+        alert_tree.heading(col, text=col.replace("_", " ").title())
+        alert_tree.column(col, anchor="center", width=100)
+
+    # Fetch and populate alert rows
     try:
         conn, cur = db()
         cur.execute(
-            "SELECT attack_type, src_ip,actions_taken, first_detected, last_detected, hit_count, severity "
+            "SELECT attack_type, src_ip, first_detected, last_detected, hit_count, severity "
             "FROM attack_state "
         )
         rows = cur.fetchall()
@@ -2712,7 +2670,7 @@ def dashboardshow():
             for row in rows:
                 alert_tree.insert("", "end", values=row)
         else:
-            alert_tree.pack_forget()  # Hide tree if no data
+            alert_tree.destroy()
             tk.Label(
                 table_frame,
                 text="🛡 No Active Security Threats Detected",
@@ -2729,28 +2687,6 @@ def dashboardshow():
             conn.close()
         except Exception:
             pass
-    
-    for col_index, col in enumerate(columns_alert):
-        alert_tree.heading(col, text=col.replace("_", " ").title())
-
-        # Find max length in column (including header)
-        max_len = len(col)
-
-        for row in rows:
-            cell = str(row[col_index])
-            if len(cell) > max_len:
-                max_len = len(cell)
-
-        # Convert length → width (approx multiplier)
-        width = max(max_len * 8+10, 100)  
-
-        alert_tree.column(col, anchor="center", width=width, stretch=False)
-        # Fetch and populate alert rows
-
-
-
-
-
 
     # ── CHART SECTION HEADER ─────────────────────
     chart_header_frame = tk.Frame(main_frame, bg=BG_MAIN)
