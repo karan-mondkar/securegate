@@ -48,3 +48,15 @@ desktop.ini
 .mypy_cache/
 .coverage
 htmlcov/
+
+# Unnecessary experimental files
+blockip_code.py
+delete.py
+email verify.py
+honey pot.py
+securegate_delete.PY
+upload fles.py
+
+# Editor configuration and archive
+.vscode/
+nssm.zip

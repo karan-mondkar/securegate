@@ -20,20 +20,31 @@ import socket
 
 
 
+# ==========================================================
+# SECUREGATE ENVIRONMENT CONFIGURATION
+# ==========================================================
 
-#
-# SecureGate GUI – Environment Loader 
-#
 import os
 from dotenv import load_dotenv
 
-# Resolve base directory safely (works when launched from installer / service)
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+RUNTIME_DIR = os.path.dirname(os.path.abspath(__file__))
 
-ENV_FILE = os.path.join(BASE_DIR, "securegate.env")
+ENV_FILE = os.path.join(RUNTIME_DIR, "securegate.env")
 
-# Load .env with override 
+if not os.path.exists(ENV_FILE):
+    raise RuntimeError(f"securegate.env not found: {ENV_FILE}")
+
 load_dotenv(ENV_FILE, override=True)
+
+BASE_DIR = os.getenv("SECUREGATE_BASE_DIR")
+
+if not BASE_DIR:
+    raise RuntimeError("SECUREGATE_BASE_DIR is not configured.")
+
+BASE_DIR = os.path.abspath(BASE_DIR)
+
+os.makedirs(BASE_DIR, exist_ok=True)
+
 
 # 
 # DATABASE CONFIG
@@ -565,8 +576,7 @@ def decrypt_sensitive_file():
             return False
 
         # -------- Load key --------
-        key_file = "securegate.key"
-
+        key_file = os.path.join(BASE_DIR, "securegate.key")
         if not os.path.exists(key_file):
             print("[DECRYPT ERROR] Encryption key not found.")
             return False
@@ -1370,7 +1380,8 @@ def settingshow(setnum):
         image_container = tk.Frame(main_container, bg="#F2F4F7")
         image_container.pack(side="right", expand=True, fill="both")
         try:
-            original_image = Image.open("securegate_.png")
+            original_image = Image.open(
+            os.path.join(BASE_DIR, "securegate_.png"))
             def resize_image(event):
                 new_width, new_height = event.width, event.height
                 if new_width <= 0 or new_height <= 0: return
@@ -2743,7 +2754,7 @@ def dashboardshow():
 
         # Convert length → width (approx multiplier)
 #        width = max(max_len * 8+10, 100)  
-	    width = max(max_len * 8+5, 100)  
+        width = max(max_len * 8+5, 100)  
         alert_tree.column(col, anchor="center", width=width, stretch=False)
         # Fetch and populate alert rows
 
