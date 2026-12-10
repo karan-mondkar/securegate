@@ -164,33 +164,119 @@ SecureGate uses **Scapy** for packet capture and analysis, **MySQL** for databas
 
 ### Application Workflow
 
-```text
-                  SECUREGATE
-                      |
-          +-----------+-----------+
-          |                       |
-     GUI INTERFACE          NETWORK MONITOR
-          |                       |
-       Tkinter                   Scapy
-          |                       |
-          +-----------+-----------+
-                      |
-                DATA PROCESSING
-                      |
-          +-----------+-----------+
-          |                       |
-        MySQL                 JSON LOGS
-          |                       |
-          +-----------+-----------+
-                      |
-              SECURITY MANAGEMENT
-                      |
-          +-----------+-----------+
-          |                       |
-      IP MANAGEMENT          SECURITY ALERTS
-          |                       |
-    Block / Unblock          Event Management
-```
+## SecureGate – System Workflow
+
+<div align="center">
+
+  <h3>SECUREGATE – GATEWAY FIREWALL</h3>
+  <p><b>Real-Time Network Monitoring &amp; Security Management</b></p>
+
+  <table>
+    <tr>
+      <td align="center">
+        <b>Incoming / Outgoing Network Traffic</b><br>
+        <sub>Network packets passing through the SecureGate gateway</sub>
+      </td>
+    </tr>
+    <tr><td align="center">↓</td></tr>
+    <tr>
+      <td align="center">
+        <b>SCAPY – REAL-TIME PACKET CAPTURE</b><br>
+        <sub>Captures packets and extracts network information</sub>
+      </td>
+    </tr>
+    <tr><td align="center">↓</td></tr>
+    <tr>
+      <td align="center">
+        <b>PACKET ANALYSIS &amp; INFORMATION EXTRACTION</b><br>
+        <sub>IP addresses, ports, protocols, timestamps and packet details</sub>
+      </td>
+    </tr>
+    <tr><td align="center">↓</td></tr>
+    <tr>
+      <td align="center">
+        <b>LOCAL JSON LOGGING</b><br>
+        <sub>Stores captured packet information locally on the PC</sub>
+      </td>
+    </tr>
+    <tr><td align="center">↓</td></tr>
+    <tr>
+      <td align="center">
+        <b>JSON FILES – LOCAL STORAGE</b><br>
+        <sub>Intermediate storage layer to avoid per-packet database writes</sub>
+      </td>
+    </tr>
+    <tr><td align="center">↓</td></tr>
+    <tr>
+      <td align="center">
+        <b>DATABASE PROCESSING</b><br>
+        <sub>Processes locally stored JSON data for database insertion</sub>
+      </td>
+    </tr>
+    <tr><td align="center">↓</td></tr>
+    <tr>
+      <td align="center">
+        <b>MYSQL DATABASE</b><br>
+        <sub>Stores processed network and security records</sub>
+      </td>
+    </tr>
+    <tr><td align="center">↓</td></tr>
+    <tr>
+      <td align="center">
+        <b>TKINTER GUI – DASHBOARD</b><br>
+        <sub>Retrieves and displays stored network information</sub>
+      </td>
+    </tr>
+    <tr><td align="center">↓</td></tr>
+    <tr>
+      <td align="center">
+        <b>MONITORING &amp; SECURITY ANALYSIS</b><br>
+        <sub>Analyses network activity and identifies suspicious behaviour</sub>
+      </td>
+    </tr>
+    <tr><td align="center">↓</td></tr>
+    <tr>
+      <td align="center">
+        <b>SECURITY DECISION &amp; MANAGEMENT</b><br>
+        <sub>Configured security controls and management actions</sub>
+      </td>
+    </tr>
+    <tr>
+      <td align="center">
+        <table>
+          <tr>
+            <td align="center"><b>IP Block / Unblock</b></td>
+            <td align="center"><b>Whitelist / Blacklist</b></td>
+          </tr>
+          <tr>
+            <td align="center"><b>Security Alerts</b></td>
+            <td align="center"><b>Other Security Controls</b></td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+
+  <h4>ADDITIONAL APPLICATION FEATURES</h4>
+  <table>
+    <tr>
+      <td align="center"><b>Dashboard Charts</b></td>
+      <td align="center"><b>PDF Security Reports</b></td>
+      <td align="center"><b>GeoIP Lookup</b></td>
+    </tr>
+    <tr>
+      <td align="center"><b>Email Notifications</b></td>
+      <td align="center"><b>Honeypot Settings</b></td>
+      <td align="center"><b>Sensitive File Protection</b></td>
+    </tr>
+  </table>
+
+</div>
+
+### Why Local JSON Storage?
+
+SecureGate uses local JSON logging as an intermediate storage layer instead of writing every captured packet directly to MySQL. This reduces frequent database operations during real-time packet monitoring and allows the collected data to be processed and stored in MySQL later.
+
 
 ---
 
