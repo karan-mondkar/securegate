@@ -9,7 +9,7 @@
 
 <br>
 
-<img src="SecureGate Cybersecurity profile pic.jpeg" alt="SecureGate Network Topology" width="85%">
+<img src="SecureGate Cybersecurity profile pic.png" alt="SecureGate Network Topology" width="85%">
 
 <br>
 
